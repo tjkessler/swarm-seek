@@ -47,9 +47,10 @@ def test_snippet_runs(snippet: str) -> None:
 
 def test_figures_of_the_readme_exist() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    base = "https://raw.githubusercontent.com/tjkessler/swarm-seek/main/"
-    paths = re.findall(re.escape(base) + r'([^"\s]+)', readme)
-    assert len(paths) >= 8  # light and dark versions
+    # GitHub resolves these paths. The release workflow makes them absolute for PyPI.
+    paths = re.findall(r'(?:src|srcset)="(docs/source/_static/figures/[^"]+)"', readme)
+    assert len(paths) >= 7
+    assert readme.count("<img ") == len(re.findall(r'<img src="docs/', readme))
     for path in paths:
         assert (ROOT / path).is_file(), path
 

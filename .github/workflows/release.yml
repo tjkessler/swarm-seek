@@ -22,6 +22,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Give the figures in the README addresses that work on PyPI
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          base="https://raw.githubusercontent.com/tjkessler/swarm-seek/$TAG/docs/"
+          sed -i "s|=\"docs/|=\"$base|g" README.md
+          grep -c "=\"$base" README.md
+          ! grep '="docs/' README.md
       - run: pip install build twine
       - run: python -m build
       - run: twine check --strict dist/*

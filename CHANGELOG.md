@@ -53,8 +53,9 @@ every variant, even with the same seed.**
 - `ABCSampler` supports categorical parameters and `trial.set_constraint` (Optuna 5 or
   newer).
 - `variant_params` for both adapters.
-- Figures and animations in the documentation, made by `scripts/make_figures.py`, and pages
-  with recipes and citation details.
+- Figures and animations in the README and the documentation, made by
+  `scripts/make_hero.py` and `scripts/make_figures.py`, and pages with recipes and citation
+  details.
 - `scripts/compare_methods.py`, which compares variants and population sizes with each other
   and with samplers of Optuna and optimizers of SciPy. The advice in the documentation rests
   on such comparisons.

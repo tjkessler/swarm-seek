@@ -10,20 +10,13 @@ method inspired by the way honey bees look for food. A colony keeps a set of can
 solutions, its food sources. Bees try small changes to them, spend more attempts on the
 better ones, and abandon those that no longer improve.
 
-.. image:: _static/figures/colony-light.gif
-   :class: only-light
-   :alt: Animation: 14 food sources, spread at random over a landscape with many local
-      minima, move toward the center. After 700 evaluations, 11 of them are in the lowest
-      valley. The best value falls from 16 to 7e-6.
+.. image:: _static/figures/hero.webp
+   :alt: Animation: 24 glowing bees fly over a dark honeycomb landscape and light up
+      the cells that they try. Within 720 evaluations they gather above the highest
+      peak, and the gap to the best possible value falls from 5.4 to 0.0004.
 
-.. image:: _static/figures/colony-dark.gif
-   :class: only-dark
-   :alt: Animation: 14 food sources, spread at random over a landscape with many local
-      minima, move toward the center. After 700 evaluations, 11 of them are in the lowest
-      valley. The best value falls from 16 to 7e-6.
-
-One run of ``variant="gabc"`` with two parameters. Orange: food sources. Gray: tries that
-were not better. The background fades where the function is lower.
+*A real run of* ``variant="gabc"``. *Every cell is a small part of the search space, and the
+higher it is, the better the value there. Bees light up the cells that they try.*
 
 .. include:: _development_note.txt
 

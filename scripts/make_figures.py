@@ -1,4 +1,4 @@
-"""Make the figures and animations of the README and the documentation.
+"""Make the figures of the README and the documentation, except its opening animation.
 
 Every figure shows real runs of the library with fixed seeds. Requires Matplotlib and
 Pillow, which are not dependencies of the package::
@@ -215,41 +215,6 @@ def colony(name: str, theme: dict[str, Any]) -> None:
         durations[-1] = 3500
         plt.close(figure)
     _save_animation(FIGURES / f"colony-{name}.gif", frames, durations, theme["surface"])
-
-
-def card(name: str, theme: dict[str, Any]) -> None:
-    """Draw the preview image that appears when someone shares a link."""
-    if name != "light":
-        return
-    _, population, _, _, _ = _colony_steps()[12]
-    with mpl.rc_context(_style(theme)):
-        figure = plt.figure(figsize=(12.8, 6.4), dpi=100)
-        axes = figure.add_axes((0.5, 0, 0.5, 1))
-        _landscape(axes, theme)
-        axes.scatter(
-            *population.T,
-            s=420,
-            color=theme["series"][1],
-            edgecolors=theme["surface"],
-            linewidths=3,
-        )
-        figure.text(0.055, 0.6, "Swarm Seek", fontsize=54, weight="bold")
-        figure.text(
-            0.055,
-            0.4,
-            "Artificial Bee Colony\noptimization for Python",
-            fontsize=29,
-            linespacing=1.35,
-        )
-        figure.text(
-            0.055,
-            0.13,
-            "Ask/tell · scikit-learn · Optuna",
-            fontsize=21,
-            color=theme["muted"],
-        )
-        figure.savefig(FIGURES / "card.png")
-        plt.close(figure)
 
 
 def tour(name: str, theme: dict[str, Any]) -> None:
@@ -469,7 +434,6 @@ def validation(name: str, theme: dict[str, Any]) -> None:
 
 
 FIGURE_MAKERS: dict[str, Callable[[str, dict[str, Any]], None]] = {
-    "card": card,
     "colony": colony,
     "convergence": convergence,
     "tour": tour,

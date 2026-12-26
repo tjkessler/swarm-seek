@@ -13,14 +13,10 @@ differentiate: a simulation, an experiment, or the validation error of a model. 
 bees looking for food, a colony keeps a set of candidate solutions, tries small changes to
 them, spends more attempts on the better ones, and abandons those that no longer improve.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tjkessler/swarm-seek/main/docs/source/_static/figures/colony-dark.gif">
-  <img src="https://raw.githubusercontent.com/tjkessler/swarm-seek/main/docs/source/_static/figures/colony-light.gif" alt="Animation: 14 food sources, spread at random over a landscape with many local minima, move toward the center. After 700 evaluations, 11 of them are in the lowest valley. The best value falls from 16 to 7e-6.">
-</picture>
+<img src="docs/source/_static/figures/hero.webp" width="100%" alt="Animation: 24 glowing bees fly over a dark honeycomb landscape and light up the cells that they try. Within 720 evaluations they gather above the highest peak, and the gap to the best possible value falls from 5.4 to 0.0004.">
 
-One run of `variant="gabc"` with two parameters. Orange: food sources, the solutions that
-the colony keeps. Gray: tries that were not better. The background fades where the
-function is lower.
+*A real run of `variant="gabc"`. Every cell is a small part of the search space, and the
+higher it is, the better the value there. Bees light up the cells that they try.*
 
 - **Five variants**: original, gbest-guided (by the global best), quick, modified, and
   combinatorial ABC
@@ -154,8 +150,8 @@ On an easy problem like this one, random search does about as well. For Optuna, 
 `variant="cabc"` searches permutations. Here it shortens a round trip through 20 cities:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tjkessler/swarm-seek/main/docs/source/_static/figures/tour-dark.gif">
-  <img src="https://raw.githubusercontent.com/tjkessler/swarm-seek/main/docs/source/_static/figures/tour-light.gif" width="400" alt="Animation: a round trip through 20 cities with many crossings, 9.18 long, becomes one without crossings, 4.37 long.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/source/_static/figures/tour-dark.gif">
+  <img src="docs/source/_static/figures/tour-light.gif" width="400" alt="Animation: a round trip through 20 cities with many crossings, 9.18 long, becomes one without crossings, 4.37 long.">
 </picture>
 
 The run ends with the shortest possible tour, as 11 of 20 such runs do. For plain
@@ -167,8 +163,8 @@ example with code.
 ## Variants
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tjkessler/swarm-seek/main/docs/source/_static/figures/convergence-dark.png">
-  <img src="https://raw.githubusercontent.com/tjkessler/swarm-seek/main/docs/source/_static/figures/convergence-light.png" alt="Best value against evaluations on five problems, for Original, Gbest-guided, and Quick ABC and random search. All three variants end below random search: far below on Ackley, Rastrigin, Griewank, and Rosenbrock, but only at about 23 to 35 instead of 72 on rotated Rastrigin. Gbest-guided ABC ends lowest on all but Rosenbrock.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/source/_static/figures/convergence-dark.png">
+  <img src="docs/source/_static/figures/convergence-light.png" alt="Best value against evaluations on five problems, for Original, Gbest-guided, and Quick ABC and random search. All three variants end below random search: far below on Ackley, Rastrigin, Griewank, and Rosenbrock, but only at about 23 to 35 instead of 72 on rotated Rastrigin. Gbest-guided ABC ends lowest on all but Rosenbrock.">
 </picture>
 
 The first two functions suit ABC well, because each parameter can be improved on its own.
@@ -194,8 +190,8 @@ use](https://swarm-seek.readthedocs.io/page/variants.html#which-one-should-i-use
 ## Validation
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tjkessler/swarm-seek/main/docs/source/_static/figures/validation-dark.png">
-  <img src="https://raw.githubusercontent.com/tjkessler/swarm-seek/main/docs/source/_static/figures/validation-light.png" alt="Mean of Swarm Seek divided by the published mean for 48 experiments. All lie between one third and three, and 45 between one half and two.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/source/_static/figures/validation-dark.png">
+  <img src="docs/source/_static/figures/validation-light.png" alt="Mean of Swarm Seek divided by the published mean for 48 experiments. All lie between one third and three, and 45 between one half and two.">
 </picture>
 
 Papers report the mean best value of several runs. Akay & Karaboga (2012) do so for 85

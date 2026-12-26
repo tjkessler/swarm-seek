@@ -50,8 +50,10 @@ pytest --nbmake examples
   ```
 
 - The figures in the documentation and `README.md` show real runs. If results change, make
-  them again with `python scripts/make_figures.py`, which needs Matplotlib and Pillow, and
-  check the numbers in their descriptions.
+  them again with `python scripts/make_hero.py` and `python scripts/make_figures.py`, which
+  need Matplotlib and Pillow, and check the numbers in their descriptions. Figures in
+  `README.md` need relative paths, so that every branch shows its own. The release workflow
+  turns them into full addresses for PyPI.
 - To refresh the stored notebook outputs, run `pytest --nbmake --overwrite examples`.
 
 ## Adding a variant
