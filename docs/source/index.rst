@@ -1,28 +1,34 @@
 Swarm Seek
 ==========
 
-**Swarm Seek** is a Python library for Artificial Bee Colony (ABC) optimization
-with citation-linked variants (Original, GABC, qABC, MABC), a NumPy execution
-core, an ask/tell API, and literature-oracle regression tests.
+**Swarm Seek** is a Python library for Artificial Bee Colony (ABC) optimization. It
+minimizes or maximizes black-box functions over box-bounded continuous spaces and
+permutations, with
 
-Version ``0.1.1`` (beta) ships the continuous core API; see :doc:`quickstart`
-and the ``examples/`` notebooks.
+* five variants: Original ABC, gbest-guided ABC (GABC), quick ABC (qABC), modified ABC
+  (MABC), and a combinatorial ABC;
+* an ask/tell interface that leaves evaluation to you;
+* search adapters for scikit-learn and Optuna;
+* results :doc:`checked against the literature <validation>`.
+
+Start with the :doc:`quickstart`.
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents
+   :caption: User guide
 
    installation
    quickstart
    variants
-   architecture
-   api
+   integrations
+   validation
    limitations
    faq
 
-Indices and tables
-==================
+.. toctree::
+   :maxdepth: 2
+   :caption: Reference
 
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
+   api
+   architecture
+   genindex

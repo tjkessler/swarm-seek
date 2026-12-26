@@ -20,12 +20,11 @@ body:
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
-      description: Minimal steps or code snippet to reproduce the behavior.
+      label: Code to reproduce
+      description: A short script that shows the problem, if possible with a fixed seed.
       placeholder: |
-        1. Install swarm-seek ...
-        2. Run ...
-        3. See error ...
+        from swarm_seek import ABC, ContinuousSpace
+        ...
       render: python
     validations:
       required: true
@@ -41,18 +40,16 @@ body:
   - type: textarea
     id: actual
     attributes:
-      label: Actual behavior
-      description: What actually happened (error message, wrong output, crash, etc.).
+      label: Output
+      description: The full error message or the wrong output, if there is any.
       render: shell
-    validations:
-      required: true
 
   - type: input
     id: version
     attributes:
       label: Swarm Seek version
       description: Output of `python -c "import swarm_seek; print(swarm_seek.__version__)"` or commit hash if installed from source.
-      placeholder: e.g. 0.1.0 or abc1234
+      placeholder: e.g. 0.2.0 or abc1234
     validations:
       required: true
 
@@ -88,5 +85,7 @@ body:
     id: context
     attributes:
       label: Additional context
-      description: Variant name, objective details, or anything else that may help.
+      description: >-
+        Variant name, objective details, the versions of scikit-learn, Optuna, Numba, or JAX
+        if you use them, or anything else that may help.
       placeholder: Optional

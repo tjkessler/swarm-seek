@@ -3,7 +3,8 @@
 Formulations follow the classical definitions employed throughout the ABC
 literature and tabulated in comparative studies such as Karaboga & Akay
 (2009). Each function accepts a single point of shape ``(d,)`` (returns a
-scalar) or a batch of shape ``(n, d)`` (returns shape ``(n,)``).
+scalar) or a batch of shape ``(n, d)``, including ``n = 0`` (returns shape
+``(n,)``).
 
 References
 ----------
@@ -16,7 +17,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from swarm_seek.errors import SwarmSeekError
+from swarm_seek.errors import BoundsError
 from swarm_seek.types import FloatArray
 
 
@@ -26,15 +27,15 @@ def _as_batch(x: FloatArray) -> tuple[FloatArray, bool]:
     if array.ndim == 1:
         if array.size == 0:
             msg = "expected a non-empty vector; got shape (0,)."
-            raise SwarmSeekError(msg)
+            raise BoundsError(msg)
         return array.reshape(1, -1), True
     if array.ndim == 2:
-        if array.shape[0] == 0 or array.shape[1] == 0:
-            msg = f"expected shape (d,) or (n, d) with n,d >= 1; got {array.shape}."
-            raise SwarmSeekError(msg)
+        if array.shape[1] == 0:
+            msg = f"expected shape (d,) or (n, d) with d >= 1; got {array.shape}."
+            raise BoundsError(msg)
         return array, False
     msg = f"expected shape (d,) or (n, d); got {array.shape}."
-    raise SwarmSeekError(msg)
+    raise BoundsError(msg)
 
 
 def _maybe_scalar(values: FloatArray, *, was_1d: bool) -> float | FloatArray:
@@ -115,7 +116,7 @@ def rosenbrock(x: FloatArray) -> float | FloatArray:
 
     Raises
     ------
-    SwarmSeekError
+    BoundsError
         If ``d < 2``.
 
     References
@@ -125,7 +126,7 @@ def rosenbrock(x: FloatArray) -> float | FloatArray:
     batch, was_1d = _as_batch(x)
     if batch.shape[1] < 2:
         msg = f"Rosenbrock requires dimension d >= 2; got d={batch.shape[1]}."
-        raise SwarmSeekError(msg)
+        raise BoundsError(msg)
     xi = batch[:, :-1]
     xnext = batch[:, 1:]
     values = np.sum(100.0 * (xnext - xi * xi) ** 2 + (xi - 1.0) ** 2, axis=1)

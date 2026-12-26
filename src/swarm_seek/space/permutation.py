@@ -4,17 +4,18 @@ from __future__ import annotations
 
 import numpy as np
 
+from swarm_seek._validation import check_sample_arguments, require_int, require_points
 from swarm_seek.errors import BoundsError
-from swarm_seek.types import FloatArray
+from swarm_seek.types import FloatArray, SpaceKind
 
 
 class PermutationSpace:
     """Search space of length-``n`` permutations of ``{0, …, n-1}``.
 
     Candidates are stored as ``float64`` rows whose values are the integer
-    city/index codes (design Q8). Sampling draws uniform random permutations;
-    ``repair`` restores a valid permutation after discrete edits by ranking
-    (argsort of perturbed codes, with deterministic tie-breaking).
+    city/index codes; cast to ``int`` before indexing with them.
+    Sampling draws uniform random permutations; ``repair`` restores a valid
+    permutation by ranking codes, breaking ties from left to right.
 
     Parameters
     ----------
@@ -22,11 +23,13 @@ class PermutationSpace:
         Permutation length (``n_dim``); must be ``>= 2``.
     """
 
+    kind: SpaceKind = "permutation"
+
     def __init__(self, n: int) -> None:
-        if int(n) < 2:
-            msg = f"PermutationSpace length n must be >= 2; got {n}."
-            raise BoundsError(msg)
-        self._n = int(n)
+        self._n = require_int("PermutationSpace length n", n, minimum=2)
+
+    def __repr__(self) -> str:
+        return f"PermutationSpace({self._n})"
 
     @property
     def n_dim(self) -> int:
@@ -47,13 +50,15 @@ class PermutationSpace:
         -------
         FloatArray
             Array of shape ``(n, n_dim)`` with float64 integer codes.
+
+        Raises
+        ------
+        BoundsError
+            If ``n < 1``.
+        TypeError
+            If ``rng`` is not a :class:`numpy.random.Generator`.
         """
-        if not isinstance(rng, np.random.Generator):
-            msg = "rng must be a numpy.random.Generator."
-            raise TypeError(msg)
-        if n < 1:
-            msg = f"n must be >= 1; got {n}."
-            raise BoundsError(msg)
+        check_sample_arguments(n, rng)
         out = np.empty((n, self._n), dtype=np.float64)
         base = np.arange(self._n, dtype=np.float64)
         for i in range(n):
@@ -64,42 +69,30 @@ class PermutationSpace:
         """Project rows to permutations via argsort ranking.
 
         For each row, ``argsort(argsort(row))`` yields a permutation of
-        ``0 … n-1`` that preserves the relative order of codes (useful after
-        continuous-style noise). Pure discrete operators that already produce
-        permutations are unchanged up to float casting.
+        ``0 … n-1`` that preserves the relative order of codes. Rows that are
+        already permutations are returned unchanged.
+
+        Raises
+        ------
+        BoundsError
+            If shape is wrong or any code is NaN.
         """
-        array = self._as_points(x)
-        # Stable ranking: argsort of argsort maps values to 0..n-1 ranks.
-        ranks = np.argsort(np.argsort(array, axis=-1), axis=-1).astype(np.float64)
-        if array.ndim == 1:
-            return ranks.reshape(self._n)
-        return ranks
+        array = require_points(x, self.n_dim)
+        if np.any(np.isnan(array)):
+            msg = "cannot repair NaN codes."
+            raise BoundsError(msg)
+        order = np.argsort(array, axis=-1, kind="stable")
+        return np.argsort(order, axis=-1).astype(np.float64)
 
     def validate(self, x: FloatArray) -> None:
-        """Raise :class:`BoundsError` if ``x`` is not a valid permutation batch."""
-        array = self._as_points(x)
-        flat = array.reshape(-1, self._n)
-        expected = np.arange(self._n, dtype=np.float64)
-        for i, row in enumerate(flat):
-            if row.shape != (self._n,):
-                msg = f"row {i} has shape {row.shape}; expected ({self._n},)."
-                raise BoundsError(msg)
-            sorted_row = np.sort(row)
-            if not np.allclose(sorted_row, expected, rtol=0.0, atol=1e-9):
-                msg = (
-                    f"row {i} is not a permutation of 0..{self._n - 1}; "
-                    f"got {row.tolist()}."
-                )
-                raise BoundsError(msg)
-
-    def _as_points(self, x: FloatArray) -> FloatArray:
-        array = np.asarray(x, dtype=np.float64)
-        if array.ndim == 1:
-            if array.shape != (self._n,):
-                msg = f"expected shape ({self._n},); got {array.shape}."
-                raise BoundsError(msg)
-            return array
-        if array.ndim != 2 or array.shape[1] != self._n:
-            msg = f"expected shape (n, {self._n}); got {array.shape}."
+        """Raise ``BoundsError`` if ``x`` is not a valid permutation batch."""
+        array = require_points(x, self.n_dim)
+        rows = array.reshape(-1, self._n)
+        valid = np.all(np.sort(rows, axis=1) == np.arange(self._n), axis=1)
+        if not np.all(valid):
+            row = int(np.argmin(valid))
+            msg = (
+                f"row {row} is not a permutation of 0..{self._n - 1}; "
+                f"got {rows[row].tolist()}."
+            )
             raise BoundsError(msg)
-        return array

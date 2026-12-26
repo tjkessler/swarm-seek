@@ -1,7 +1,9 @@
-"""Typed exceptions for the public and power-user APIs."""
+"""Exceptions raised by Swarm Seek."""
 
 from swarm_seek.errors.exceptions import (
     BoundsError,
+    FitnessError,
+    ParameterError,
     SolutionValidationError,
     SwarmSeekError,
     TellShapeError,
@@ -11,6 +13,8 @@ from swarm_seek.errors.exceptions import (
 
 __all__ = [
     "BoundsError",
+    "FitnessError",
+    "ParameterError",
     "SolutionValidationError",
     "SwarmSeekError",
     "TellShapeError",

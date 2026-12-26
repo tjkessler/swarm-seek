@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 import numpy as np
-from numpy.typing import NDArray
 
-from swarm_seek.types import FloatArray
+from swarm_seek.types import FloatArray, IntArray, SpaceKind
 
 if TYPE_CHECKING:
     from swarm_seek.backends import BackendProtocol
@@ -16,10 +16,35 @@ if TYPE_CHECKING:
 
 @runtime_checkable
 class VariantStrategy(Protocol):
-    """Published update rules for employed / onlooker / scout phases."""
+    """Update rules for the employed, onlooker, and scout phases.
 
-    name: str
-    citation: str
+    The colony engine owns evaluation, greedy selection, trial counters, and the
+    best-so-far record; a strategy only proposes candidates. Most strategies
+    should subclass :class:`~swarm_seek.variants.BaseStrategy`, which implements
+    everything here except the search equation.
+
+    ``params`` always holds ``"limit"``, ``"sense"``, and the mapping returned by
+    :meth:`validate_params`.
+    """
+
+    @property
+    def name(self) -> str:
+        """Short name, used in error messages."""
+        ...
+
+    @property
+    def citation(self) -> str:
+        """Source of the update rules."""
+        ...
+
+    @property
+    def space_kind(self) -> SpaceKind:
+        """``"continuous"`` or ``"permutation"``; must match ``Space.kind``."""
+        ...
+
+    def validate_params(self, params: Mapping[str, Any]) -> dict[str, Any]:
+        """Return variant parameters with defaults filled in, or raise."""
+        ...
 
     def employed_step(
         self,
@@ -27,11 +52,12 @@ class VariantStrategy(Protocol):
         fitness: FloatArray,
         rng: np.random.Generator,
         *,
+        best: FloatArray,
         backend: BackendProtocol,
         space: Space,
-        params: dict[str, float | int | str],
+        params: Mapping[str, Any],
     ) -> FloatArray:
-        """Propose candidates from the employed-bee phase."""
+        """Return one candidate per food source, shape ``(n_pop, n_dim)``."""
         ...
 
     def onlooker_step(
@@ -40,23 +66,28 @@ class VariantStrategy(Protocol):
         fitness: FloatArray,
         rng: np.random.Generator,
         *,
+        best: FloatArray,
         backend: BackendProtocol,
         space: Space,
-        params: dict[str, float | int | str],
-    ) -> FloatArray:
-        """Propose candidates from the onlooker-bee phase."""
+        params: Mapping[str, Any],
+    ) -> tuple[IntArray, FloatArray]:
+        """Return ``(sources, candidates)`` with one entry per onlooker bee.
+
+        ``sources[m]`` is the food source that ``candidates[m]`` competes with. A
+        source chosen by several onlookers appears several times.
+        """
         ...
 
     def scout_step(
         self,
-        population: FloatArray,
-        fitness: FloatArray,
-        trials: NDArray[np.integer],
+        trials: IntArray,
         rng: np.random.Generator,
         *,
-        backend: BackendProtocol,
         space: Space,
-        params: dict[str, float | int | str],
-    ) -> tuple[FloatArray, NDArray[np.integer]]:
-        """Abandon exhausted sources and return updated population and trials."""
+        params: Mapping[str, Any],
+    ) -> tuple[IntArray, FloatArray]:
+        """Return ``(sources, candidates)`` for abandoned food sources.
+
+        Both arrays are empty when no source is abandoned.
+        """
         ...

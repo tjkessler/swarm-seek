@@ -2,67 +2,67 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from functools import lru_cache
+from importlib import import_module
+from typing import Any
+
 import numpy as np
 from numpy.typing import NDArray
 
-from swarm_seek.backends._validate import validate_generate_inputs
-from swarm_seek.space import Space
+from swarm_seek.backends._inputs import validate_generate_inputs
 from swarm_seek.types import FloatArray
 
-try:
-    import jax
-    import jax.numpy as jnp
-except ImportError as exc:  # pragma: no cover - exercised via missing-extra test
-    _JAX_IMPORT_ERROR = exc
-    jax = None  # type: ignore[assignment]
-    jnp = None  # type: ignore[assignment]
-else:
-    _JAX_IMPORT_ERROR = None
+
+def _moves(pop: Any, sources: Any, partners: Any, weights: Any) -> Any:
+    base = pop[sources]
+    return base + weights * (base - pop[partners])
 
 
-def _require_jax() -> None:
-    if _JAX_IMPORT_ERROR is not None:
+@lru_cache(maxsize=1)
+def _load() -> tuple[Callable[..., Any], Callable[..., Any]]:
+    """Return ``(jitted kernel, x64 context manager factory)``."""
+    try:
+        import jax
+    except ImportError as exc:
         msg = (
-            "The JAX backend requires the optional dependency 'jax'. "
-            "Install with: pip install 'swarm-seek[jax]'."
+            "The JAX backend requires the optional dependency 'jax' (with a matching "
+            "'jaxlib'). "
+            'Install with: pip install "swarm-seek[jax]".'
         )
-        raise ImportError(msg) from _JAX_IMPORT_ERROR
+        raise ImportError(msg) from exc
+    # Older JAX releases only have the experimental context manager.
+    module = jax if hasattr(jax, "enable_x64") else import_module("jax.experimental")
+    return jax.jit(_moves), module.enable_x64
 
 
 class JaxBackend:
-    """JAX continuous neighbor arithmetic with host ``float64`` boundary.
+    """JAX implementation of :class:`BackendProtocol`.
 
-    Implements the same shared primitive as :class:`NumpyBackend`:
-
-    ``v = x + phi * (x - x_partner)``,
-
-    then ``space.repair`` on host NumPy arrays. Requires
-    ``pip install 'swarm-seek[jax]'``. Never selected by ``backend="auto"``.
+    Arrays cross the host/device boundary on every call, so this backend is
+    meant for checking parity and for experiments, not for speeding up small
+    colonies. Double precision is enabled only around the computation; the
+    process-wide JAX configuration is left alone. Requires
+    ``pip install "swarm-seek[jax]"`` and is never selected by ``"auto"``.
     """
 
     name = "jax"
 
     def __init__(self) -> None:
-        _require_jax()
-        # Prefer float64 at the colony boundary (design Q9).
-        jax.config.update("jax_enable_x64", True)
+        _load()
 
     def generate_candidates(
         self,
         population: FloatArray,
-        partner_indices: NDArray[np.integer],
+        source_indices: NDArray[np.integer[Any]],
+        partner_indices: NDArray[np.integer[Any]],
         phi: FloatArray,
-        *,
-        space: Space,
     ) -> FloatArray:
-        """Return repaired candidates without mutating ``population``."""
-        pop, partners, weights = validate_generate_inputs(
-            population, partner_indices, phi
+        """Return unrepaired moves; see :class:`BackendProtocol`."""
+        arrays = validate_generate_inputs(
+            population, source_indices, partner_indices, phi
         )
-        pop_j = jnp.asarray(pop)
-        partners_j = jnp.asarray(partners)
-        weights_j = jnp.asarray(weights)
-        partner_rows = pop_j[partners_j]
-        candidates_j = pop_j + weights_j * (pop_j - partner_rows)
-        candidates = np.asarray(candidates_j, dtype=np.float64)
-        return space.repair(candidates)
+        kernel, enable_x64 = _load()
+        with enable_x64(True):
+            # ``np.array`` copies: JAX buffers are exposed as read-only views.
+            return np.array(kernel(*arrays), dtype=np.float64)
