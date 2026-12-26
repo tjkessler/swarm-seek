@@ -1,11 +1,16 @@
+:description: Tune scikit-learn models with ABCSearchCV and Optuna studies with ABCSampler, both based on Artificial Bee Colony optimization.
+
 Hyperparameter search
 =====================
 
-Both adapters use gbest-guided ABC with 5 food sources (``pop_size=5``) by default. In our
-tests with two to five parameters, about 5 worked best for up to about 500 evaluations. With
-more evaluations, 8 to 10 were better on average, because fewer runs got stuck. With 5 food
-sources, gbest-guided ABC was the best variant from about 300 evaluations on. With more
-parameters, the best variant depends on the problem, so compare a few :doc:`variants`.
+:class:`~swarm_seek.integrations.ABCSearchCV` tunes scikit-learn models, and
+:class:`~swarm_seek.integrations.ABCSampler` is a sampler for Optuna. They need the extra
+``sklearn`` or ``optuna`` (see :doc:`installation`).
+
+Both adapters use gbest-guided ABC with 5 food sources (``pop_size=5``) by default. In
+:doc:`our tests <variants>`, that worked best with up to about 200 evaluations per
+parameter. With more, try 8. With five or more parameters and fewer than about 60
+evaluations for each, ``qabc`` was often slightly better.
 
 The colony needs a few cycles of ``2 * pop_size`` evaluations to learn anything. With about
 5 evaluations per parameter or fewer, random search does about as well or better. This is
@@ -33,7 +38,10 @@ scikit-learn
        random_state=0,
    )
    search.fit(X, y)
-   print(search.best_params_, search.best_score_)
+   print(search.best_params_, search.best_score_)  # C near 5.7 with "rbf", 0.987
+
+On an easy problem like this one, random search finds equally good settings, so compare both
+on your own model.
 
 Parameters can be ``scipy.stats`` distributions or sequences of values. Differences from
 ``RandomizedSearchCV``:
@@ -75,8 +83,24 @@ studies:
    optuna.logging.set_verbosity(optuna.logging.WARNING)
    study = optuna.create_study(sampler=ABCSampler(seed=0))
    study.optimize(objective, n_trials=100)
-   print(study.best_params)
+   print(study.best_params)  # x close to 0, rate close to 0.001
 
 Float, integer, and categorical parameters are supported, including ``log`` and ``step``.
-See the class documentation for how it treats failed, pruned, enqueued, conditional, and
-parallel trials.
+
+**Compared with TPE**, the default sampler of Optuna: on our five test functions with 2 and
+5 parameters, by the median of 20 runs, TPE was better in 9 of 10 cases with 10 trials per
+parameter, and ``ABCSampler`` in 9 of 10 with 80. In between, it depended on the function.
+If the parameters depend strongly on each other, TPE stays ahead for longer. To repeat this,
+run ``python scripts/compare_methods.py samplers --dims 2 5 --budgets 10 20 40 80`` in a
+clone of the repository.
+
+**Good to know:**
+
+* With ``n_jobs`` above 1, some trials are sampled at random, because the colony has to wait
+  for results. The more jobs, the more random trials.
+* The colony starts again when a study is loaded from a database. Keep the ``Study`` object
+  if you can.
+* Seeded runs are repeatable only with ``n_jobs=1``.
+
+The documentation of :class:`~swarm_seek.integrations.ABCSampler` has the details, also on
+failed, pruned, enqueued, and conditional trials.

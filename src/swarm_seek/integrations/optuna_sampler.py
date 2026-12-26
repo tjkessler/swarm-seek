@@ -276,55 +276,60 @@ class ABCSampler(BaseSampler):
 
     Notes
     -----
-    * With about 5 trials per parameter or fewer, random search does about as well or
-      better. This is for smooth test functions; real models can need more.
-    * Trials are sampled at random until the first one has completed, because the
-      search space is only known then. Parameters that are missing from some completed
-      trials, or whose range differs between them, are always sampled at random.
-    * The colony restarts when the search space changes, when the sampler is used for
-      another study, and whenever a study is unpickled or loaded from a database again.
-      Many short sessions are therefore not much better than random search; keep the
-      ``Study`` object if you can. Earlier trials still count toward
+    * **Budget.** With about 5 trials per parameter or fewer, random search does about
+      as well or better. This is for smooth test functions; real models can need more.
+    * **Start.** Trials are sampled at random until the first one has completed, because
+      the search space is only known then. Parameters that are missing from some
+      completed trials, or whose range differs between them, are always sampled at
+      random.
+    * **Parallel trials.** The colony needs the scores of a whole batch of ``pop_size``
+      proposals before it continues. With ``n_jobs > 1``, trials that start in the
+      meantime are sampled at random: about one in six trials with ``n_jobs=2`` and
+      nearly half with ``n_jobs=5``, for the default ``pop_size``, continuous
+      parameters, and trials of similar duration. With integer or categorical parameters
+      it is more, and also with a pruner, because good trials take longer than pruned
+      ones. With many jobs, or with a few and a pruner, little of the advantage over
+      random search may be left. The colony does not learn from random trials, so it may
+      repeat one of them. If a trial never finishes, or takes far longer than the
+      others, its proposal eventually counts as infeasible.
+    * **Batches with ask/tell.** If you ask for several trials before you tell the first
+      result, set ``pop_size`` to a multiple of that number. Otherwise many trials are
+      sampled at random. With integer or categorical parameters, many are random even
+      then, but fewer with a larger multiple. Do not go below 4, because such small
+      colonies search poorly.
+    * **Several processes.** In a study that several processes share, each process has a
+      colony of its own, which only learns from its own trials.
+    * **Worker processes.** Do not send ``Trial`` objects to worker processes. Each
+      comes with a new colony, so all parameters would be random. Call ``study.ask``
+      with the distributions of all parameters instead, send ``trial.params``, and tell
+      the results yourself.
+    * **Reproducibility.** Seeded runs are only reproducible with ``n_jobs=1`` in a
+      single process. With ``n_jobs > 1``, the sampler forgets its seed for good.
+    * **Restarts.** The colony restarts when the search space changes, when the sampler
+      is used for another study, and whenever a study is unpickled or loaded from a
+      database again. Many short sessions are therefore not much better than random
+      search; keep the ``Study`` object if you can. Earlier trials still count toward
       ``study.best_trial``.
-    * Use a new sampler when you change the values that ``PartialFixedSampler`` fixes.
-      The colony would otherwise compare new trials with scores for the old values.
-    * Small steps in integer, stepped, or categorical parameters often lead back to
-      parameters that the colony has already tried. It then uses the known value instead
-      of a new trial, unless trials also have parameters that the colony does not
-      propose, because they are sampled at random or fixed by ``PartialFixedSampler``.
-      Once the colony finds nothing new, all parameters are sampled at random. In
-      spaces with few combinations that can happen before all of them are tried.
-    * A pruned trial counts with its last reported value, but never as better than the
-      median of the completed, feasible trials of the study. Without a reported value,
-      or as long as there is no such trial, it counts as infeasible.
-    * Failed trials, including interrupted ones, count as infeasible, and so do trials
-      that violate a constraint set with ``trial.set_constraint`` (Optuna 5 or newer).
-      The same holds for proposals that Optuna replaces because a value lies outside the
-      range that the trial uses.
-    * Trials that start with given parameters, such as those from
+    * **Pruned trials.** A pruned trial counts with its last reported value, but never
+      as better than the median of the completed, feasible trials of the study. Without
+      a reported value, or as long as there is no such trial, it counts as infeasible.
+    * **Failed and infeasible trials.** Failed trials, including interrupted ones, count
+      as infeasible, and so do trials that violate a constraint set with
+      ``trial.set_constraint`` (Optuna 5 or newer). The same holds for proposals that
+      Optuna replaces because a value lies outside the range that the trial uses.
+    * **Enqueued trials.** Trials that start with given parameters, such as those from
       ``study.enqueue_trial``, are ignored by the colony. Their other parameters are
       sampled at random.
-    * The colony needs the scores of a whole batch of ``pop_size`` proposals before it
-      continues. With ``n_jobs > 1``, trials that start in the meantime are sampled at
-      random: about one in six trials with ``n_jobs=2`` and nearly half with
-      ``n_jobs=5``, for the default ``pop_size``, continuous parameters, and trials of
-      similar duration. With integer or categorical parameters it is more, and also
-      with a pruner, because good trials take longer than pruned ones. With many jobs,
-      or with a few and a pruner, little of the advantage over random search may be
-      left. The colony does not learn from random trials, so it may repeat one of them.
-      If a trial never finishes, or takes far longer than the others, its proposal
-      eventually counts as infeasible.
-    * If you ask for several trials before you tell the first result, set ``pop_size``
-      to a multiple of that number. Otherwise many trials are sampled at random. With
-      integer or categorical parameters, many are random even then, but fewer with a
-      larger multiple. Do not go below 4, because such small colonies search poorly.
-    * In a study that several processes share, each process has a colony of its own,
-      which only learns from its own trials.
-    * Do not send ``Trial`` objects to worker processes. Each comes with a new colony,
-      so all parameters would be random. Call ``study.ask`` with the distributions of
-      all parameters instead, send ``trial.params``, and tell the results yourself.
-    * Seeded runs are only reproducible with ``n_jobs=1`` in a single process. With
-      ``n_jobs > 1``, the sampler forgets its seed for good.
+    * **Fixed parameters.** Use a new sampler when you change the values that
+      ``PartialFixedSampler`` fixes. The colony would otherwise compare new trials with
+      scores for the old values.
+    * **Few combinations.** Small steps in integer, stepped, or categorical parameters
+      often lead back to parameters that the colony has already tried. It then uses the
+      known value instead of a new trial, unless trials also have parameters that the
+      colony does not propose, because they are sampled at random or fixed by
+      ``PartialFixedSampler``. Once the colony finds nothing new, all parameters are
+      sampled at random. In spaces with few combinations that can happen before all of
+      them are tried.
 
     Examples
     --------

@@ -1,0 +1,22 @@
+{% extends "!page.html" %}
+{% block htmltitle %}
+{%- if pagename == master_doc %}<title>Swarm Seek: Artificial Bee Colony (ABC) optimization for Python</title>
+{%- else %}{{ super() }}{% endif %}
+{% endblock %}
+{% block linktags %}
+{{ super() }}
+{%- set page_title = "Swarm Seek: Artificial Bee Colony optimization for Python" if pagename == master_doc else (title | striptags | e + " - Swarm Seek" if title else "Swarm Seek") %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Swarm Seek">
+<meta property="og:title" content="{{ page_title }}">
+{%- if meta and meta.description %}
+<meta name="description" content="{{ meta.description | e }}">
+<meta property="og:description" content="{{ meta.description | e }}">
+{%- endif %}
+{%- if pageurl %}
+<meta property="og:url" content="{{ pageurl | e }}">
+<meta property="og:image" content="{{ base_url }}_static/figures/card.png">
+<meta property="og:image:alt" content="Swarm Seek: Artificial Bee Colony optimization for Python">
+<meta name="twitter:card" content="summary_large_image">
+{%- endif %}
+{% endblock %}

@@ -1,8 +1,13 @@
+:description: API reference of Swarm Seek: optimizers, search spaces, variants, benchmarks, and the scikit-learn and Optuna adapters.
+
 API reference
 =============
 
 Optimizer
 ---------
+
+The :doc:`quickstart` has examples. :doc:`variants` helps you to choose ``variant`` and its
+parameters, and the :ref:`settings <settings>` say what else matters.
 
 .. autoclass:: swarm_seek.ABC
    :members:
@@ -24,6 +29,8 @@ Search spaces
 
 Integrations
 ------------
+
+See :doc:`integrations` for examples and advice.
 
 .. autoclass:: swarm_seek.integrations.ABCSearchCV
    :no-members:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from importlib.metadata import version as installed_version
 
 project = "Swarm Seek"
@@ -19,8 +20,27 @@ extensions = [
     "sphinx_copybutton",
 ]
 
+templates_path = ["_templates"]
+
 html_theme = "furo"
 html_title = f"Swarm Seek {release}"
+html_static_path = ["_static"]
+# Read the Docs sets this address. Canonical links and link previews need it.
+html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "")
+html_context = {"base_url": html_baseurl}
+html_theme_options = {
+    "source_repository": "https://github.com/tjkessler/swarm-seek/",
+    "source_branch": "main",
+    "source_directory": "docs/source/",
+    # The background of the dark figures.
+    "dark_css_variables": {"color-background-primary": "#0d1117"},
+}
+if "dev" in release:
+    html_theme_options["announcement"] = (
+        f"Unreleased version {release.split('.dev')[0]}: "
+        '<a href="https://swarm-seek.readthedocs.io/en/latest/installation.html">'
+        "how to install it</a>"
+    )
 
 autodoc_default_options = {
     "members": True,

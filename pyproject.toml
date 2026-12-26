@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "swarm-seek"
 dynamic = ["version"]
-description = "Artificial Bee Colony optimization for Python, with published variants checked against the literature"
+description = "Artificial Bee Colony optimization for Python: the original algorithm and published variants, with documented validation"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -18,11 +18,18 @@ keywords = [
     "abc",
     "swarm-intelligence",
     "optimization",
-    "metaheuristic",
+    "metaheuristics",
+    "black-box-optimization",
+    "derivative-free-optimization",
+    "global-optimization",
+    "hyperparameter-optimization",
+    "scikit-learn",
+    "optuna",
     "ask-tell",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
@@ -101,7 +108,13 @@ files = ["src", "scripts"]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["jax.*", "numba.*", "optuna.*", "sklearn.*"]
+module = ["jax.*", "numba.*", "optuna.*", "scipy.*", "sklearn.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Only the script that makes the figures needs these, and few contributors have them.
+module = ["matplotlib.*", "PIL.*"]
+follow_imports = "skip"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

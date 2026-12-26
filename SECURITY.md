@@ -25,5 +25,6 @@ Include:
 - Steps to reproduce it, or a proof of concept
 - The affected versions, if known
 
-You will receive an acknowledgment once the report has been reviewed. Where practical,
-fixes are coordinated with you before public disclosure.
+You will receive an acknowledgment once the report has been reviewed. If you have not heard
+back after two weeks, please send a reminder. Where practical, fixes are coordinated with
+you before public disclosure.

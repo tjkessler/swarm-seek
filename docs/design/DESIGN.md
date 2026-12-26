@@ -28,16 +28,17 @@ Swarm Seek fills that gap with four priorities, in this order:
 - Replacing hyperparameter frameworks: the adapters plug into scikit-learn and Optuna
 - Exact reproduction of published tables, which is impossible without the original seeds
 
-### Related work (reviewed July 2026, BeeOptimal and BeeColPy in December 2026)
+### Related work (reviewed July 2026; BeeOptimal, BeeColPy, and Tyrannis in December 2026)
 
 | Project | Scope | What Swarm Seek adds |
 | ------- | ----- | -------------------- |
-| [MEALPY](https://github.com/MEALPY-Ecosystem/mealpy) | Many metaheuristics; original ABC | Variants, validation, ask/tell |
+| [MEALPY](https://github.com/thieu1995/mealpy) | Many metaheuristics; original ABC | Variants, validation, ask/tell |
 | [NiaPy](https://github.com/NiaOrg/NiaPy) | Nature-inspired algorithms; original ABC | Variants, validation, ask/tell |
 | [BeeColPy](https://pypi.org/project/beecolpy/) | Continuous and binary original ABC (deprecated since November 2026) | Variants, validation, ask/tell |
 | [BeeOptimal](https://pypi.org/project/beeoptimal/) | Original ABC and modified, ABC/best, and directed versions | GABC, qABC, validation, ask/tell |
+| [Tyrannis](https://pypi.org/project/tyrannis/) | Population-based optimizers, among them ABC, for many kinds of spaces; successor of BeeColPy | Variants, validation, ask/tell |
 | [colonyx](https://pypi.org/project/colonyx/) | Rust-backed swarm algorithms | Variants, validation, ask/tell |
-| [ECabc](https://github.com/ECRL/ECabc) | ABC as a tuner for the parameters of a function | General optimization, variants |
+| [ECabc](https://github.com/ECRL/ECabc) | ABC as a tuner for the parameters of a function; co-written by the author of Swarm Seek | General optimization, variants |
 | [Nevergrad](https://github.com/facebookresearch/nevergrad), [pymoo](https://pymoo.org/) | Ask/tell optimizers of many kinds | An ABC family |
 
 ## Architecture
@@ -106,13 +107,13 @@ by it, and not as an implementation of it.
 | `ABCSearchCV` | Subclasses scikit-learn's `BaseSearchCV`, so scikit-learn owns scoring, refitting, and the estimator interface (revised). It is a semi-private class, but the established way to write a search estimator. |
 | `ABCSampler` | Ties each proposal to its trial. Failed trials are infeasible, pruned trials keep their last value but count as no better than the study's median, and proposals whose trials never finish are given up (revised). |
 | Repeats | A small move often leads back to the same integer, step, or category. Both adapters then reuse the known score instead of evaluating it again, and `n_iter` counts distinct candidates. `ABCSampler` only does so if the colony proposed every parameter that varies, because the score also depends on the others (revised). |
-| Defaults | Gbest-guided ABC, the best variant for two to five parameters from about 300 evaluations on, with 5 food sources, which worked best up to about 500 (revised). |
+| Defaults | Gbest-guided ABC, the best variant for two to five parameters from about 60 evaluations per parameter, with 5 food sources, which worked best up to about 200 per parameter (revised). |
 
 ### Validation
 
 Published values near `1e-16` only reflect rounding in the original programs, and every
 variant reaches them on Sphere, so agreement there proves little. Validation therefore rests
-on three independent checks (revised):
+on three checks (revised):
 
 1. **Equations.** Every proposal is recomputed with scalar arithmetic.
 2. **Convergence** is compared with a separate bee-by-bee implementation of the published

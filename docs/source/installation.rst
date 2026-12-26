@@ -1,21 +1,20 @@
+:description: How to install Swarm Seek, a Python library for Artificial Bee Colony optimization, its extras, and its optional Numba and JAX backends.
+
 Installation
 ============
 
 Requires Python 3.10 or newer. The tests run on Linux and macOS; Windows should work as
 well, but is not tested.
 
-.. code-block:: bash
-
-   pip install swarm-seek
+.. include:: _development_note.txt
 
 .. only:: development
 
-   .. note::
+   Once 0.3 is released, these commands will install it:
 
-      This documentation describes a development version whose API differs from the latest
-      release. To install it, run
-      ``pip install git+https://github.com/tjkessler/swarm-seek``, or with an extra
-      ``pip install "swarm-seek[sklearn] @ git+https://github.com/tjkessler/swarm-seek"``.
+.. code-block:: bash
+
+   pip install swarm-seek
 
 Optional extras:
 

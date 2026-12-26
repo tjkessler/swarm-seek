@@ -95,6 +95,10 @@ jobs:
       - run: pytest --nbmake examples
       - run: python scripts/compare_backends.py --repeats 2
       - run: python scripts/reproduce_published_results.py --runs 1
+      - run: |
+          for what in variants samplers scipy; do
+            python scripts/compare_methods.py $what --dims 2 --budgets 10 20 --runs 2
+          done
       - run: python -m build
       - run: twine check --strict dist/*
 

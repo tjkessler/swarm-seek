@@ -1,3 +1,5 @@
+:description: Original, gbest-guided, quick, modified, and combinatorial Artificial Bee Colony (ABC) in Python: search equations, parameters, and which one to use.
+
 Variants
 ========
 
@@ -7,31 +9,25 @@ from its food source, one of the solutions that the colony keeps and improves.
 
 .. list-table::
    :header-rows: 1
-   :widths: 12 20 34 34
+   :widths: 24 38 38
 
-   * - Key
-     - Name
+   * - Variant
      - How candidates are proposed
      - Parameters
-   * - ``original``
-     - Original ABC
+   * - ``original``: Original ABC
      - Move one coordinate relative to another, random food source
      - none
-   * - ``gabc``
-     - Gbest-guided ABC
+   * - ``gabc``: Gbest-guided ABC
      - As ``original``, plus a pull toward the best solution so far
      - ``C`` (above 0, default 1.5): strength of the pull
-   * - ``qabc``
-     - Quick ABC
+   * - ``qabc``: Quick ABC
      - :ref:`Onlookers <phases>` search around the best source in a neighborhood
      - ``r`` (0 or more, default 1.0): neighborhood radius
-   * - ``mabc``
-     - Modified ABC
+   * - ``mabc``: Modified ABC
      - Move each coordinate with some probability
      - ``MR`` (0 to 1, default 0.4): that probability; ``SF`` (above 0, default 1.0): step
        size
-   * - ``cabc``
-     - Combinatorial ABC
+   * - ``cabc``: Combinatorial ABC
      - Swap two positions or move one, on a :class:`~swarm_seek.PermutationSpace`
      - ``operator``: ``"swap"``, ``"insertion"``, or ``"random"`` (default), which mixes
        the two
@@ -43,31 +39,65 @@ raise an error.
 Which one should I use?
 -----------------------
 
-It depends on how many evaluations you can afford. We compared the median results of the
-variants on the five functions in ``swarm_seek.benchmarks`` in 5 to 30 dimensions, with
-default settings:
+**Short answer:** use ``variant="gabc"`` with a small colony: ``pop_size=5`` for up to about
+200 evaluations per dimension and ``pop_size=8`` for up to 1,000, the most that we tested.
+In our tests this beat every variant with the default ``pop_size`` in 67 of 75 cases: five
+functions in 5, 10, and 20 dimensions, with 50 to 1,000 evaluations per dimension. Your
+problem will differ from our test functions, so compare a few settings over :ref:`several
+seeds <several-seeds>`.
 
-* ``qabc`` was best on almost all of them with fewer than about 200 evaluations per
-  dimension.
+With 5 food sources and a larger budget, many runs get stuck: on Rastrigin in 10 dimensions
+with 5,000 evaluations, 71% of 300 runs of ``gabc`` missed the lowest minimum with
+``pop_size=5``, 23% with 8, and 41% with 20.
+
+The defaults, ``original`` with 20 food sources, are the classical algorithm that others are
+compared with, not a recommendation.
+
+.. image:: _static/figures/convergence-light.png
+   :class: only-light
+   :alt: Best value against evaluations on five problems, for Original, Gbest-guided, and
+      Quick ABC and random search. All three variants end below random search: far below
+      on Ackley, Rastrigin, Griewank, and Rosenbrock, but only at about 23 to 35 instead
+      of 72 on rotated Rastrigin. Gbest-guided ABC ends lowest on all but Rosenbrock.
+
+.. image:: _static/figures/convergence-dark.png
+   :class: only-dark
+   :alt: Best value against evaluations on five problems, for Original, Gbest-guided, and
+      Quick ABC and random search. All three variants end below random search: far below
+      on Ackley, Rastrigin, Griewank, and Rosenbrock, but only at about 23 to 35 instead
+      of 72 on rotated Rastrigin. Gbest-guided ABC ends lowest on all but Rosenbrock.
+
+For this figure, the optimum of each function was moved away from the center of the search
+space by a different amount in each run.
+
+.. _rotated:
+
+Ackley and Rastrigin suit ABC well, because each of their parameters can be improved on its
+own. Rotating the axes makes the parameters depend on each other, and much of the lead over
+random search can be lost: with 10,000 evaluations on Rastrigin, Gbest-guided ABC then ends
+at about 23 instead of less than ``1e-8``, and random search at about 72. How much is lost
+depends on the function. The parameters of Griewank and Rosenbrock depend on each other as
+well, and ABC still ends far ahead there. If you know how your parameters depend on each
+other, choose new ones that do so less.
+
+If you keep the default ``pop_size``, the best variant depends on how many evaluations you
+can afford. We compared the median results on the five functions in
+``swarm_seek.benchmarks`` in 5 to 30 dimensions, without rotation:
+
+* ``qabc`` was best on almost all of them with up to about 200 evaluations per dimension.
 * In between, the best variant differed between functions.
 * ``gabc`` was best on all but Rosenbrock with about 1,000 per dimension.
-* With 5,000 per dimension, every variant came within ``1e-4`` of the optimum on most
-  functions. The exceptions were Rosenbrock for all variants, Rastrigin in 20 and 30
-  dimensions for ``mabc``, and Griewank in 5 and 10 dimensions, where about half of the
-  runs fell short (about a quarter with ``gabc``).
 
-With only 5 food sources, as in the :doc:`hyperparameter search <integrations>` adapters,
-``gabc`` was already best from about 300 evaluations in 2 to 5 dimensions. In 10 and 20
-dimensions, ``qabc`` was best on almost all functions with 25 to 60 evaluations per
-dimension. With more, the best variant differed between functions. With fewer than 15,
-``mabc`` was slightly better on Sphere, Rosenbrock, and Griewank.
+With only 5 food sources, ``gabc`` was best on almost all functions in 2 and 5 dimensions
+from about 60 evaluations per dimension. In 10 and 20 dimensions, ``qabc`` was often better
+with fewer than about 100.
 
-``original`` is the classical baseline.
 ``mabc`` changes several coordinates at once. Its authors found this useful for rotated and
 composite functions, but basic ABC better on simple ones, and we see the same on Rastrigin.
+On our rotated functions, ``gabc`` was usually better all the same.
 
-Your problem will differ from these test functions, so compare a few variants over several
-seeds.
+``python scripts/compare_methods.py --help``, in a clone of the repository, lists the commands
+that repeat these comparisons.
 
 Search equations
 ----------------
@@ -88,8 +118,8 @@ Here :math:`\phi` is uniform in :math:`[-1, 1]`, :math:`\psi` is uniform in
 :math:`[0, C]`, and :math:`y` is the best solution so far.
 
 ``mabc`` applies the ``original`` equation to every coordinate with probability ``MR``, and
-to at least one. It draws :math:`\phi` from :math:`[-SF, SF]` for each coordinate and uses the
-same partner :math:`x_k` for all of them.
+to at least one. It draws :math:`\phi` from :math:`[-SF, SF]` for each coordinate and uses
+the same partner :math:`x_k` for all of them.
 
 ``qabc`` changes only the onlookers. An onlooker that has chosen source :math:`m` applies
 the ``original`` equation to the best source among
@@ -125,12 +155,13 @@ Differences from the papers
 ---------------------------
 
 * **Batches.** The papers evaluate bees one at a time, so later bees benefit from earlier
-  improvements in the same phase. Ask/tell needs whole batches, so all bees of a phase
-  start from the same population. This costs evaluations. We measured how many more it takes
-  to reach the same value as a bee-by-bee version, with 20 food sources on the five
-  benchmark functions in 2 to 20 dimensions. For ``original``, ``gabc``, and ``mabc`` it was
-  typically less than 15%, and about 40% at worst. ``qabc`` pays more at small budgets:
-  typically about 65% at 50 evaluations per dimension, 40% at 100, and 10% at 300.
+  improvements in the same phase. Ask/tell needs whole batches, so all bees of a phase start
+  from the same population. This costs evaluations. We measured how many more it takes to
+  reach the same value as the bee-by-bee version in ``tests/reference_abc.py``, with 20 food
+  sources on the five benchmark functions in 2 to 20 dimensions. For ``original``, ``gabc``,
+  and ``mabc`` it was typically less than 15%, and about 40% at worst. ``qabc`` pays more at
+  small budgets: often more than half at 50 evaluations per dimension, but little from about
+  300.
 * **Onlookers** draw their food sources independently, with probabilities that grow with
   the quality of the source. The papers' pseudo-code cycles through the sources and accepts
   each with this probability, which has nearly the same effect.
@@ -184,6 +215,8 @@ are optional; each has a default and a function that returns the checked value:
 To select it by name, also in the :doc:`adapters <integrations>`, register it in every
 process with
 ``register_variant("gaussian", GaussianStep)`` from ``swarm_seek.variants``.
+
+.. _variant-references:
 
 References
 ----------

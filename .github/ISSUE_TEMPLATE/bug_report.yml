@@ -48,7 +48,7 @@ body:
     id: version
     attributes:
       label: Swarm Seek version
-      description: Output of `python -c "import swarm_seek; print(swarm_seek.__version__)"` or commit hash if installed from source.
+      description: Output of `python -c "import swarm_seek; print(swarm_seek.__version__)"` or commit hash if installed from source. Please check first whether the changelog already lists a fix.
       placeholder: e.g. 0.2.0 or abc1234
     validations:
       required: true

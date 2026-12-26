@@ -35,8 +35,8 @@ class ABC:
         ``"numpy"`` (default), ``"numba"``, ``"jax"``, ``"auto"``, or a backend
         instance.
     pop_size
-        Number of food sources ``SN``, at least 2. For budgets of up to a few thousand
-        evaluations, 5 to 10 are often better than the default.
+        Number of food sources ``SN``, at least 2. With up to about 1,000 evaluations
+        per dimension, 5 to 8 are often better than the default.
     limit
         A food source is abandoned once it has failed to improve more than
         ``limit`` times in a row. Defaults to ``pop_size * space.n_dim``.

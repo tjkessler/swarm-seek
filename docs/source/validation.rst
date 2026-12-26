@@ -1,5 +1,23 @@
+:description: How Swarm Seek's Artificial Bee Colony variants compare with 48 published results, and what the comparison can and cannot show.
+
 Validation
 ==========
+
+In short: of 85 published means, 48 are large and stable enough to compare. Swarm Seek
+reproduces all 48 within a factor of 3, and 45 of them within a factor of 2. This is strong
+evidence for ``mabc`` and weaker evidence for ``original``. For ``gabc`` and ``qabc`` there
+are no usable published means, so only their equations and their convergence are checked.
+``cabc`` is not the published algorithm and has only a functional test.
+
+.. image:: _static/figures/validation-light.png
+   :class: only-light
+   :alt: Mean of Swarm Seek divided by the published mean for 48 experiments. All lie between
+      one third and three, and 45 between one half and two.
+
+.. image:: _static/figures/validation-dark.png
+   :class: only-dark
+   :alt: Mean of Swarm Seek divided by the published mean for 48 experiments. All lie between
+      one third and three, and 45 between one half and two.
 
 What is checked
 ---------------
@@ -14,7 +32,7 @@ What is checked
      - gabc
      - qabc
      - cabc
-   * - Every proposal equals the published equation
+   * - Every proposal equals the equation given in :doc:`variants`
      - yes
      - yes
      - yes
@@ -32,7 +50,7 @@ What is checked
      - –
      - –
      - –
-   * - Reaches the published floor on Sphere
+   * - Reaches the rounding floor on Sphere (explained below)
      - yes
      - yes
      - yes
@@ -52,10 +70,12 @@ have to be closer to the reference of the same variant than to those of the othe
 In the last check, guessing as many random tours as ``cabc`` evaluates does not find the
 optimum.
 
-For GABC and qABC, the only published means recorded in Swarm Seek are at the rounding
-floor (see below), so they say nothing about the search equation. The first two checks
-cover those variants instead. The equations were taken from the papers cited under
-:doc:`variants`; only Akay & Karaboga (2012) was available to re-check for this version.
+For GABC and qABC, the only published means recorded in Swarm Seek are at the rounding floor
+(see below), so they say nothing about the search equation. The first two checks cover those
+variants instead. The equations were taken from the papers cited under :doc:`variants`; only
+Akay & Karaboga (2012) was available to re-check for this version. The two checks use the
+same transcription of each equation, so they would not notice one that was copied wrongly
+from its paper.
 
 Published means
 ---------------
@@ -70,9 +90,9 @@ and 3 that
 * has a published mean above 0.001, and
 * has a standard deviation below three times its mean.
 
-The last two rules leave out means at the rounding floor and means decided by one or two
-outlying runs. Table 4 of the paper also has results for basic ABC, but not the number of
-evaluations behind them.
+The last two rules leave out 33 means close to the rounding floor and 4 that are decided by
+a few outlying runs. Table 4 of the paper also has results for basic ABC, but not the number
+of evaluations behind them.
 
 The paper averages 30 runs per cell. The Swarm Seek column averages 1,000, which makes most
 ratios stable to within a few percent. "Table" and "Row" refer to the paper, ± marks the

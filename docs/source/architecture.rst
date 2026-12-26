@@ -1,3 +1,5 @@
+:description: How Swarm Seek is built: the colony, its phases, variants, search spaces, and backends.
+
 Architecture
 ============
 

@@ -53,6 +53,11 @@ every variant, even with the same seed.**
 - `ABCSampler` supports categorical parameters and `trial.set_constraint` (Optuna 5 or
   newer).
 - `variant_params` for both adapters.
+- Figures and animations in the documentation, made by `scripts/make_figures.py`, and pages
+  with recipes and citation details.
+- `scripts/compare_methods.py`, which compares variants and population sizes with each other
+  and with samplers of Optuna and optimizers of SciPy. The advice in the documentation rests
+  on such comparisons.
 - Infeasible candidates can be reported as `inf` (`-inf` when maximizing). Bees search at
   random until they find a feasible point.
 - `Colony.limit` returns the abandonment limit in use.
@@ -106,6 +111,8 @@ every variant, even with the same seed.**
   `DEFAULT_LIMIT`.
 
 ## [0.2.0] - 2026-07-27
+
+This version and both 0.1 versions have serious errors, which the next one corrects.
 
 ### Added
 

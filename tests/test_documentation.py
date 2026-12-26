@@ -45,6 +45,15 @@ def test_snippet_runs(snippet: str) -> None:
     exec(compile(snippet, "<snippet>", "exec"), {"__name__": "__snippet__"})
 
 
+def test_figures_of_the_readme_exist() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    base = "https://raw.githubusercontent.com/tjkessler/swarm-seek/main/"
+    paths = re.findall(re.escape(base) + r'([^"\s]+)', readme)
+    assert len(paths) >= 8  # light and dark versions
+    for path in paths:
+        assert (ROOT / path).is_file(), path
+
+
 def test_quoted_validation_numbers_match_the_results_table() -> None:
     table = ROOT / "docs" / "source" / "published_results.csv"
     with table.open(encoding="utf-8", newline="") as stream:

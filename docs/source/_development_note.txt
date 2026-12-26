@@ -1,0 +1,15 @@
+.. only:: development
+
+   .. warning::
+
+      These pages describe version 0.3, which is not released yet. ``pip install swarm-seek``
+      still installs 0.2.0, which has serious errors: it can return a worse solution than one
+      it has already evaluated, and its Optuna sampler is no better than random search.
+      Several examples on these pages do not run with it. Until 0.3 is released, install from
+      GitHub::
+
+         pip install git+https://github.com/tjkessler/swarm-seek
+
+      or, with an extra::
+
+         pip install "swarm-seek[sklearn] @ git+https://github.com/tjkessler/swarm-seek"
