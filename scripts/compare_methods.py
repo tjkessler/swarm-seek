@@ -45,6 +45,7 @@ import numpy as np
 from swarm_seek import ABC, ContinuousSpace, PermutationSpace
 from swarm_seek.benchmarks import ackley, griewank, rastrigin, rosenbrock, sphere
 from swarm_seek.benchmarks.tsp import random_cities, tour_length
+from swarm_seek.types import FloatArray
 
 FUNCTIONS: dict[str, tuple[Callable[[Any], Any], float]] = {
     "sphere": (sphere, 5.0),
@@ -71,7 +72,7 @@ class Task(NamedTuple):
     seed: int
 
 
-def _objective(task: Task) -> Callable[[np.ndarray], np.ndarray]:
+def _objective(task: Task) -> Callable[[FloatArray], FloatArray]:
     """Return a function of points in the unit cube, or of tours."""
     rng = np.random.default_rng([task.seed, task.n_dim])
     if task.function == "tour":
@@ -142,7 +143,7 @@ def _scipy_values(task: Task, n_evals: int) -> list[float]:
     objective = _objective(task)
     values: list[float] = []
 
-    def evaluate(point: np.ndarray) -> float:
+    def evaluate(point: FloatArray) -> float:
         if len(values) == n_evals:
             raise _BudgetSpentError
         values.append(float(objective(point[None])[0]))
@@ -164,7 +165,7 @@ def _scipy_values(task: Task, n_evals: int) -> list[float]:
         n_restarts += 1
 
 
-def _run(task: Task) -> np.ndarray:
+def _run(task: Task) -> FloatArray:
     """Return the best value after each budget."""
     checkpoints = np.array(task.budgets) * task.n_dim
     run: Callable[[Task, int], list[float]]
@@ -175,11 +176,11 @@ def _run(task: Task) -> np.ndarray:
     else:
         run = _colony_values
     best = np.minimum.accumulate(run(task, int(checkpoints[-1])))
-    result: np.ndarray = best[checkpoints - 1]
+    result: FloatArray = best[checkpoints - 1]
     return result
 
 
-def _print_table(columns: list[str], rows: Iterable[tuple[str, np.ndarray]]) -> None:
+def _print_table(columns: list[str], rows: Iterable[tuple[str, FloatArray]]) -> None:
     width = max(12, *(len(column) + 2 for column in columns))
     print(f"{'':32}" + "".join(f"{column:>{width}}" for column in columns))
     for name, values in rows:
@@ -222,7 +223,7 @@ def main() -> None:
     problems = list(product(args.functions, args.dims))
     with ProcessPoolExecutor(args.jobs) as pool:
 
-        def rows() -> Iterable[tuple[str, np.ndarray]]:
+        def rows() -> Iterable[tuple[str, FloatArray]]:
             for function, n_dim in problems:
                 tasks = [
                     Task(function, n_dim, name, size, budgets, args.rotate, seed)

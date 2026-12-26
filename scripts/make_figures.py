@@ -26,6 +26,7 @@ from PIL import Image
 from swarm_seek import ABC, ContinuousSpace, PermutationSpace
 from swarm_seek.benchmarks import ackley, griewank, rastrigin, rosenbrock
 from swarm_seek.benchmarks.tsp import tour_length
+from swarm_seek.types import FloatArray
 
 SOURCE = Path(__file__).resolve().parents[1] / "docs" / "source"
 FIGURES = SOURCE / "_static" / "figures"
@@ -124,7 +125,7 @@ def _snapshot(figure: Any) -> Image.Image:
     return Image.fromarray(np.asarray(figure.canvas.buffer_rgba())).convert("RGB")
 
 
-Step = tuple[str, np.ndarray, np.ndarray, int, float]
+Step = tuple[str, FloatArray, FloatArray, int, float]
 
 
 def _colony_steps() -> list[Step]:
@@ -261,7 +262,7 @@ def tour(name: str, theme: dict[str, Any]) -> None:
     optimizer = ABC(
         PermutationSpace(len(cities)), variant="cabc", max_evals=40_000, seed=0
     )
-    states: list[tuple[int, float, np.ndarray]] = []
+    states: list[tuple[int, float, FloatArray]] = []
     n_evals = 0
     while not optimizer.converged:
         tours = optimizer.ask()
@@ -325,7 +326,7 @@ LINES: dict[str, Any] = {
 }
 
 
-def _run(task: tuple[str, str, int]) -> np.ndarray:
+def _run(task: tuple[str, str, int]) -> FloatArray:
     """Return the best value of one run after every checkpoint."""
     function_name, method, seed = task
     function, half = FUNCTIONS[function_name]
@@ -336,7 +337,7 @@ def _run(task: tuple[str, str, int]) -> np.ndarray:
     if function_name == ROTATED:  # makes the parameters depend on each other
         axes = np.linalg.qr(rng.normal(size=(N_DIM, N_DIM)))[0]
 
-    def evaluate(points: np.ndarray) -> np.ndarray:
+    def evaluate(points: FloatArray) -> FloatArray:
         return np.asarray(function((points - shift) @ axes))
 
     values: list[float] = []
@@ -353,10 +354,10 @@ def _run(task: tuple[str, str, int]) -> np.ndarray:
     return np.minimum.accumulate(values)[CHECKPOINTS - 1]
 
 
-_curves: dict[tuple[str, str], np.ndarray] = {}
+_curves: dict[tuple[str, str], FloatArray] = {}
 
 
-def _all_curves() -> dict[tuple[str, str], np.ndarray]:
+def _all_curves() -> dict[tuple[str, str], FloatArray]:
     if not _curves:
         cells = [(f, m) for f in FUNCTIONS for m in METHODS]
         tasks = [(*cell, seed) for cell in cells for seed in range(N_RUNS)]
