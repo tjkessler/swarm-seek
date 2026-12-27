@@ -54,24 +54,24 @@ jax = [
     "jax>=0.4.30",
 ]
 sklearn = [
-    "scikit-learn>=1.3.1",
+    "scikit-learn>=1.7.2",
 ]
 optuna = [
     "optuna>=3.2.0",
 ]
 dev = [
-    "build>=1.2.0",
+    "build>=1.6.1",
     "ipywidgets>=8.0.0",  # without it, Optuna's tqdm warns in notebooks
     "mypy>=1.15.0",
-    "nbmake>=1.5.0",
+    "nbmake>=1.5.5",
     "pre-commit>=4.0.0",
-    "pytest>=8.4.0",
-    "pytest-cov>=6.0.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
 ]
 docs = [
     "furo>=2024.8.6",
     "optuna>=3.2.0",
-    "scikit-learn>=1.3.1",
+    "scikit-learn>=1.7.2",
     "sphinx>=8.0.0",
     "sphinx-copybutton>=0.5.2",
 ]

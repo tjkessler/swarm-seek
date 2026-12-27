@@ -102,7 +102,7 @@ every variant, even with the same seed.**
 - Maximizing `f` is now identical to minimizing `-f`.
 - The continuous variants compute their onlooker moves in one array operation, which makes
   large colonies much faster.
-- The minimum versions are scikit-learn 1.3.1, Optuna 3.2, and JAX 0.4.30. The extras used
+- The minimum versions are scikit-learn 1.7.2, Optuna 3.2, and JAX 0.4.30. The extras used
   to allow older releases that fail.
 - Candidates from custom variants and spaces are checked before they are evaluated.
 
