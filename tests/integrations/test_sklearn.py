@@ -106,12 +106,7 @@ def _best_over_seeds(distribution: Any, **kwargs: Any) -> np.ndarray:
     )
 
 
-def test_passes_scikit_learn_estimator_checks(monkeypatch: pytest.MonkeyPatch) -> None:
-    # If OpenBLAS does not know the processor, a helper of scikit-learn 1.3 fails for
-    # every estimator, even its own. Newer versions no longer look at OpenBLAS.
-    monkeypatch.setattr(
-        "sklearn.utils._testing.threadpool_info", lambda: [], raising=False
-    )
+def test_passes_scikit_learn_estimator_checks() -> None:
     search = ABCSearchCV(SVC(), {"C": loguniform(1e-2, 1e2)}, n_iter=6, cv=2)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
