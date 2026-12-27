@@ -31,7 +31,7 @@ body:
     attributes:
       label: Alternatives considered
       description: Other approaches or packages you have tried or considered.
-      placeholder: I considered using mealpy / niapy / ecabc instead.
+      placeholder: I considered using MEALPY, NiaPy, or ECabc instead.
 
   - type: dropdown
     id: area

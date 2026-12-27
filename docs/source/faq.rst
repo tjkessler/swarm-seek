@@ -1,43 +1,60 @@
+:description: Frequently asked questions about Swarm Seek, a Python library for Artificial Bee Colony optimization.
+
 FAQ
 ===
+
+Why does my objective receive a 2-D array?
+------------------------------------------
+
+Candidates are evaluated in batches of shape ``(n, n_dim)``, which lets you vectorize or
+parallelize (see :doc:`recipes`). For a function of a single point, loop over the rows as
+shown in the :doc:`quickstart`.
+
+How many evaluations do I need?
+-------------------------------
+
+At least several cycles of ``2 * pop_size``. A few thousand evaluations are typical for ten
+dimensions. With such budgets, reduce ``pop_size`` to between 5 and 8 (see :doc:`variants`).
 
 How is Swarm Seek different from ECabc?
 ---------------------------------------
 
-`ECabc <https://github.com/ECRL/ECabc>`_ is a JOSS-published package that uses
-Artificial Bee Colony primarily as a **parameter / hyperparameter tuner**.
-
-Swarm Seek is a general ABC **optimization library**: citation-linked variants
-(Original, GABC, qABC, MABC), continuous search spaces, a NumPy ask/tell
-engine, and literature-oracle regression tests.
-
-Both may export a class named ``ABC``. Import paths differ:
+`ECabc <https://github.com/ECRL/ECabc>`_ uses Artificial Bee Colony to tune the parameters
+of a user-supplied function. The author of Swarm Seek is one of its authors. Swarm Seek is a
+general optimization library with several ABC variants, an ask/tell interface, and tuning
+adapters on top. Both export a class named ``ABC``:
 
 * ``from swarm_seek import ABC``
 * ``from ecabc import ABC``
 
-Prefer the fully qualified names in prose when both packages appear in the same
-project.
+.. _comparison:
+
+How does it compare with other optimizers?
+------------------------------------------
+
+**SciPy.** We compared ``gabc`` with two of its global optimizers on our five test functions
+in 5, 10, and 20 dimensions with 50, 200, and 1,000 evaluations per dimension. That makes 45
+cases, each decided by the median of 20 runs. ``gabc`` had the small ``pop_size``
+recommended under :doc:`variants`:
+
+* It was better than ``differential_evolution`` in 44 cases, and in 43 when that had a small
+  population as well (``popsize=5``).
+* Against ``dual_annealing``, which adds a gradient-based local search, it was about even.
+  ``gabc`` was better in 24 cases, among them all on Ackley and 8 of 9 on Rastrigin.
+  ``dual_annealing`` was better every time on Rosenbrock, often by many orders of magnitude.
+
+We also rotated Ackley and Rastrigin in 5 and 10 dimensions, so that the parameters depend on
+each other. There, ``gabc`` and ``differential_evolution`` with the small population were
+about even.
+
+**Optuna.** With few trials, its default sampler is better than ``ABCSampler``, with many it
+is the other way around. See :doc:`integrations`.
+
+``python scripts/compare_methods.py --help``, in a clone of the repository, lists the commands
+that repeat these comparisons. We have not compared Swarm Seek with CMA-ES or other libraries.
 
 Why not use MEALPY or NiaPy?
 ----------------------------
 
-Those frameworks ship the original ABC among many unrelated algorithms. Swarm
-Seek focuses on a maintained, citation-linked ABC variant family with
-literature-oracle CI and does not aim to be a general nature-inspired algorithm
-suite.
-
-Which variant should I start with?
-----------------------------------
-
-Use ``variant="original"`` for the classical Karaboga ABC baseline. Try
-``gabc``, ``qabc``, or ``mabc`` when you need the corresponding published
-search equation; see :doc:`variants` for citations and parameters.
-
-How do literature oracles work?
--------------------------------
-
-Fixtures under ``swarm_seek.benchmarks`` encode a paper table row (settings +
-expected statistic + tolerance). CI runs a short multi-seed subset; full paper
-run counts are available via ``@pytest.mark.slow``. Failures cite the fixture
-id, DOI, and locator.
+Those frameworks offer many algorithms, including the original ABC. Swarm Seek covers only
+ABC, but with several published variants and documented validation.

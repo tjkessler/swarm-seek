@@ -3,18 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import get_args
 
-from swarm_seek.errors import SwarmSeekError, UnknownVariantError
+from swarm_seek.errors import ParameterError, SwarmSeekError, UnknownVariantError
 from swarm_seek.types import VariantName
 from swarm_seek.variants.protocol import VariantStrategy
 
-VARIANT_NAMES: tuple[VariantName, ...] = (
-    "original",
-    "gabc",
-    "qabc",
-    "mabc",
-    "cabc",
-)
+VARIANT_NAMES: tuple[VariantName, ...] = get_args(VariantName)
 
 _REGISTRY: dict[str, Callable[[], VariantStrategy]] = {}
 
@@ -30,7 +25,8 @@ def register_variant(
     Parameters
     ----------
     name
-        Variant key (typically one of :data:`VARIANT_NAMES`).
+        New name, to be passed as ``variant=``. The names in
+        :data:`VARIANT_NAMES` are taken unless ``replace`` is true.
     factory
         Zero-argument callable returning a :class:`VariantStrategy`.
     replace
@@ -40,12 +36,19 @@ def register_variant(
     ------
     SwarmSeekError
         If ``name`` is already registered and ``replace`` is ``False``.
+    ParameterError
+        If ``name`` is not a string or ``factory`` is not callable.
     """
-    key = str(name)
-    if key in _REGISTRY and not replace:
-        msg = f"Variant {key!r} is already registered."
+    if not isinstance(name, str):
+        msg = f"name must be a string; got {name!r}."
+        raise ParameterError(msg)
+    if not callable(factory):
+        msg = f"factory must be callable, such as a strategy class; got {factory!r}."
+        raise ParameterError(msg)
+    if name in _REGISTRY and not replace:
+        msg = f"Variant {name!r} is already registered."
         raise SwarmSeekError(msg)
-    _REGISTRY[key] = factory
+    _REGISTRY[name] = factory
 
 
 def get_variant(name: VariantName | str) -> VariantStrategy:
@@ -56,21 +59,13 @@ def get_variant(name: VariantName | str) -> VariantStrategy:
     UnknownVariantError
         If ``name`` has not been registered.
     """
-    key = str(name)
-    try:
-        factory = _REGISTRY[key]
-    except KeyError as exc:
-        available = ", ".join(sorted(_REGISTRY)) or "(none)"
-        msg = f"Unknown variant {key!r}; registered: {available}."
-        raise UnknownVariantError(msg) from exc
-    return factory()
+    if not isinstance(name, str) or name not in _REGISTRY:
+        available = ", ".join(repr(key) for key in sorted(_REGISTRY))
+        msg = f"Unknown variant {name!r}; available: {available}."
+        raise UnknownVariantError(msg)
+    return _REGISTRY[name]()
 
 
 def list_variants() -> tuple[str, ...]:
     """Return sorted registered variant names."""
     return tuple(sorted(_REGISTRY))
-
-
-def clear_registry() -> None:
-    """Remove all registrations (intended for tests)."""
-    _REGISTRY.clear()

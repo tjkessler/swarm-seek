@@ -2,40 +2,30 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 from numpy.typing import NDArray
 
-from swarm_seek.backends._validate import validate_generate_inputs
-from swarm_seek.space import Space
+from swarm_seek.backends._inputs import validate_generate_inputs
 from swarm_seek.types import FloatArray
 
 
 class NumpyBackend:
-    """Vectorized NumPy implementation of shared ABC array primitives.
-
-    Candidate generation follows the neighbor search arithmetic used by
-    Artificial Bee Colony (Karaboga & Basturk, 2007):
-
-    ``v = x + phi * (x - x_k)``,
-
-    then projects with ``space.repair``. Dimensions with ``phi == 0`` are
-    left unchanged so variants can mutate a single coordinate.
-    """
+    """Vectorized NumPy reference implementation (default)."""
 
     name = "numpy"
 
     def generate_candidates(
         self,
         population: FloatArray,
-        partner_indices: NDArray[np.integer],
+        source_indices: NDArray[np.integer[Any]],
+        partner_indices: NDArray[np.integer[Any]],
         phi: FloatArray,
-        *,
-        space: Space,
     ) -> FloatArray:
-        """Return repaired candidates without mutating ``population``."""
-        pop, partners, weights = validate_generate_inputs(
-            population, partner_indices, phi
+        """Return unrepaired moves; see :class:`BackendProtocol`."""
+        pop, sources, partners, weights = validate_generate_inputs(
+            population, source_indices, partner_indices, phi
         )
-        partner_rows = pop[partners]
-        candidates = pop + weights * (pop - partner_rows)
-        return space.repair(candidates)
+        base = pop[sources]
+        return base + weights * (base - pop[partners])

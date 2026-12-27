@@ -2,83 +2,84 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from functools import lru_cache
+from typing import Any
+
 import numpy as np
 from numpy.typing import NDArray
 
-from swarm_seek.backends._validate import validate_generate_inputs
-from swarm_seek.space import Space
+from swarm_seek.backends._inputs import validate_generate_inputs
 from swarm_seek.types import FloatArray
 
-try:
-    from numba import njit
-except ImportError as exc:  # pragma: no cover - exercised via missing-extra test
-    _NUMBA_IMPORT_ERROR = exc
-    njit = None  # type: ignore[assignment]
-else:
-    _NUMBA_IMPORT_ERROR = None
+Kernel = Callable[[FloatArray, Any, Any, FloatArray], FloatArray]
 
 
-def _require_numba() -> None:
-    if _NUMBA_IMPORT_ERROR is not None:
+def _moves(  # pragma: no cover - runs compiled, out of coverage's sight
+    pop: FloatArray, sources: Any, partners: Any, weights: FloatArray
+) -> FloatArray:
+    n_moves, n_dim = weights.shape
+    out = np.empty((n_moves, n_dim), dtype=np.float64)
+    for m in range(n_moves):
+        s = sources[m]
+        k = partners[m]
+        for j in range(n_dim):
+            out[m, j] = pop[s, j] + weights[m, j] * (pop[s, j] - pop[k, j])
+    return out
+
+
+def _read_only(array: FloatArray) -> FloatArray:
+    """Return a contiguous read-only view (a type of its own to Numba)."""
+    view = np.ascontiguousarray(array).view()
+    view.flags.writeable = False
+    return view
+
+
+@lru_cache(maxsize=1)
+def _compiled_moves() -> Kernel:
+    """Return the JIT kernel, compiling it (or loading it from cache) once."""
+    try:
+        from numba import njit
+    except ImportError as exc:
         msg = (
             "The Numba backend requires the optional dependency 'numba'. "
-            "Install with: pip install 'swarm-seek[numba]'."
+            'Install with: pip install "swarm-seek[numba]".'
         )
-        raise ImportError(msg) from _NUMBA_IMPORT_ERROR
-
-
-if njit is not None:
-
-    @njit(cache=True)
-    def _arith(
-        pop: np.ndarray,
-        partners: np.ndarray,
-        weights: np.ndarray,
-    ) -> np.ndarray:
-        n_pop, n_dim = pop.shape
-        out = np.empty((n_pop, n_dim), dtype=np.float64)
-        for i in range(n_pop):
-            k = partners[i]
-            for j in range(n_dim):
-                out[i, j] = pop[i, j] + weights[i, j] * (pop[i, j] - pop[k, j])
-        return out
-
-else:  # pragma: no cover
-
-    def _arith(
-        pop: np.ndarray,
-        partners: np.ndarray,
-        weights: np.ndarray,
-    ) -> np.ndarray:
-        raise ImportError("numba is not installed")
+        raise ImportError(msg) from exc
+    try:
+        kernel: Kernel = njit(cache=True)(_moves)
+    except RuntimeError:
+        # Numba refuses to cache when no cache directory is writable, for example
+        # in a read-only container. Compile for this process only.
+        kernel = njit(_moves)
+    # Compile for the argument types that ``generate_candidates`` passes.
+    index = np.zeros(1, dtype=np.int64)
+    kernel(_read_only(np.zeros((1, 1))), index, index, np.zeros((1, 1)))
+    return kernel
 
 
 class NumbaBackend:
-    """Numba-JIT continuous neighbor arithmetic with ``space.repair``.
+    """Numba-JIT implementation of :class:`BackendProtocol`.
 
-    Implements the same shared primitive as :class:`NumpyBackend`:
-
-    ``v = x + phi * (x - x_partner)``,
-
-    then ``space.repair``. Requires ``pip install 'swarm-seek[numba]'``.
+    Constructing the first instance in a process compiles the kernel (or loads
+    it from Numba's cache), so any Numba failure surfaces here rather than in the
+    middle of a run. Requires ``pip install "swarm-seek[numba]"``.
     """
 
     name = "numba"
 
     def __init__(self) -> None:
-        _require_numba()
+        _compiled_moves()
 
     def generate_candidates(
         self,
         population: FloatArray,
-        partner_indices: NDArray[np.integer],
+        source_indices: NDArray[np.integer[Any]],
+        partner_indices: NDArray[np.integer[Any]],
         phi: FloatArray,
-        *,
-        space: Space,
     ) -> FloatArray:
-        """Return repaired candidates without mutating ``population``."""
-        pop, partners, weights = validate_generate_inputs(
-            population, partner_indices, phi
+        """Return unrepaired moves; see :class:`BackendProtocol`."""
+        pop, sources, partners, weights = validate_generate_inputs(
+            population, source_indices, partner_indices, phi
         )
-        candidates = _arith(pop, partners, weights)
-        return space.repair(candidates)
+        return _compiled_moves()(_read_only(pop), sources, partners, weights)

@@ -1,46 +1,46 @@
+:description: How Swarm Seek is built: the colony, its phases, variants, search spaces, and backends.
+
 Architecture
 ============
 
-Swarm Seek separates three orthogonal axes:
+Three parts can be exchanged:
 
-* **Space** — representation and bounds (``ContinuousSpace``, ``PermutationSpace``).
-* **Variant** — published ABC update equations (Original, GABC, qABC, MABC, CABC).
-* **Backend** — array execution (NumPy default; optional Numba / JAX).
+* the **space** defines how candidates are sampled and kept feasible;
+* the **variant** proposes candidates for one kind of space, continuous or permutation;
+* the **backend** does the array arithmetic of the continuous variants.
 
-Layer dependency rule
----------------------
+The colony engine connects them. It owns evaluation accounting, greedy selection, trial
+counters, and the best solution, so none of these can differ between variants.
 
-Each layer imports only from the same layer or lower. Variants must not import
-backends or the colony engine at runtime for their equations (backends are
-injected by the colony). Backends must not encode variant equations.
-Cycles are forbidden.
+Layers
+------
+
+Each layer imports only from itself and the layers below it. The core of the library is
+below the line, and nothing in it depends on the packages above.
 
 .. code-block:: text
 
-   L5  integrations/     sklearn (ABCSearchCV), optuna (ABCSampler)
-   L4  façade            ABC
-   L3  colony            ask/tell engine
-   L2  variants          strategy modules
-   L1  backends          NumPy / Numba / JAX
-   L0  foundation        Space, Solution, RNG, errors
-   L6  benchmarks        functions + literature oracles
+   integrations   ABCSearchCV, ABCSampler
+   benchmarks     test functions, published results
+   ------------------------------------------------
+   abc            ABC, the public façade
+   colony         Colony, the ask/tell engine
+   variants       search equations and phases
+   backends       NumPy, Numba, JAX kernels
+   space, types, errors
 
-Public vs power-user API
-------------------------
+Variants receive their backend from the colony and never import one.
 
-* **Public façade** — symbols in ``swarm_seek.__all__``
-  (``ABC``, ``ContinuousSpace``, ``PermutationSpace``, ``Solution``,
-  ``__version__``).
-* **Documented subpackages** — e.g. ``swarm_seek.benchmarks``,
-  ``swarm_seek.colony.Colony``, ``swarm_seek.integrations`` for adapters.
-* **Private helpers** — leading-underscore names; not part of the stable API.
+Public API
+----------
 
-Ask/tell contract
------------------
+* ``swarm_seek`` exports ``ABC``, ``ContinuousSpace``, ``PermutationSpace``, ``Solution``,
+  and ``__version__``. Most code needs nothing else.
+* ``swarm_seek.integrations``, ``swarm_seek.benchmarks``, ``swarm_seek.errors``,
+  ``swarm_seek.colony``, ``swarm_seek.variants``, ``swarm_seek.backends``,
+  ``swarm_seek.space``, and ``swarm_seek.types`` (type aliases) are public.
+* Names that start with an underscore, or that the :doc:`api` does not list, are private.
 
-:class:`~swarm_seek.ABC` (and :class:`~swarm_seek.colony.Colony`) alternate
-``ask`` / ``tell`` through employed → onlooker → scout phases. ``ask`` returns
-only candidates that need evaluation (design Q5). Convergence is controlled by
-``max_evals``, ``max_iters``, and/or ``stall_evals``. Continuous bounds use
-clip repair (design Q2). Combinatorial ABC uses discrete neighborhood operators
-instead of the continuous backend kernel.
+Until version 1.0, minor releases may change the public API. The
+`changelog <https://github.com/tjkessler/swarm-seek/blob/main/CHANGELOG.md>`_ lists every
+such change.

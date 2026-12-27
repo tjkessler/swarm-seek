@@ -1,4 +1,4 @@
-"""Benchmark objectives and literature-oracle helpers."""
+"""Benchmark objectives and published reference results."""
 
 from swarm_seek.benchmarks.functions import (
     ackley,
@@ -8,24 +8,18 @@ from swarm_seek.benchmarks.functions import (
     sphere,
 )
 from swarm_seek.benchmarks.oracles import (
-    AKAY_KARABOGA_2012_T2_SPHERE,
-    KARABOGA_AKAY_2009_T13_SPHERE,
-    KARABOGA_GORKEMLI_2014_T10_SPHERE,
-    ZHU_KWONG_2010_T3_SPHERE,
+    AGREEMENT_FACTOR,
+    ORACLES,
     LiteratureOracle,
-    mean_best_over_runs,
 )
 from swarm_seek.benchmarks.tsp import random_cities, tour_length
 
 __all__ = [
-    "AKAY_KARABOGA_2012_T2_SPHERE",
-    "KARABOGA_AKAY_2009_T13_SPHERE",
-    "KARABOGA_GORKEMLI_2014_T10_SPHERE",
-    "ZHU_KWONG_2010_T3_SPHERE",
+    "AGREEMENT_FACTOR",
+    "ORACLES",
     "LiteratureOracle",
     "ackley",
     "griewank",
-    "mean_best_over_runs",
     "random_cities",
     "rastrigin",
     "rosenbrock",

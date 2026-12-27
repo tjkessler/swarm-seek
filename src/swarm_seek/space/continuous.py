@@ -6,8 +6,14 @@ from collections.abc import Sequence
 
 import numpy as np
 
+from swarm_seek._validation import (
+    MAX_MAGNITUDE,
+    check_sample_arguments,
+    require_points,
+    to_floats,
+)
 from swarm_seek.errors import BoundsError
-from swarm_seek.types import FloatArray
+from swarm_seek.types import FloatArray, SpaceKind
 
 
 class ContinuousSpace:
@@ -22,21 +28,22 @@ class ContinuousSpace:
     Raises
     ------
     BoundsError
-        If bounds are empty, non-finite, or any ``lower >= upper``.
+        If bounds are empty, non-finite, or larger than ``1e150`` in magnitude, or
+        if any ``lower >= upper``.
     """
 
-    def __init__(self, bounds: Sequence[tuple[float, float]] | FloatArray) -> None:
-        array = np.asarray(bounds, dtype=np.float64)
-        if array.ndim == 1:
+    kind: SpaceKind = "continuous"
+
+    def __init__(self, bounds: Sequence[Sequence[float]] | FloatArray) -> None:
+        try:
+            array = to_floats(bounds)
+        except ValueError as exc:
+            msg = f"bounds must be numeric (lower, upper) pairs: {exc}"
+            raise BoundsError(msg) from exc
+        if array.ndim != 2 or array.shape[1] != 2:
             msg = (
                 "bounds must be a sequence of (lower, upper) pairs or an array "
                 f"of shape (n_dim, 2); got shape {array.shape}."
-            )
-            raise BoundsError(msg)
-        if array.ndim != 2 or array.shape[1] != 2:
-            msg = (
-                "bounds must have shape (n_dim, 2) with columns "
-                f"[lower, upper]; got shape {array.shape}."
             )
             raise BoundsError(msg)
         if array.shape[0] == 0:
@@ -54,8 +61,17 @@ class ContinuousSpace:
                 f"invalid dimensions: {bad.tolist()}."
             )
             raise BoundsError(msg)
+        if np.any(np.abs(array) > MAX_MAGNITUDE):
+            msg = f"bounds must not exceed {MAX_MAGNITUDE:g} in magnitude."
+            raise BoundsError(msg)
         self._lower = lower
         self._upper = upper
+
+    def __repr__(self) -> str:
+        pairs = list(zip(self._lower.tolist(), self._upper.tolist(), strict=True))
+        if len(pairs) > 5:
+            return f"<ContinuousSpace: {len(pairs)} dimensions>"
+        return f"ContinuousSpace({pairs})"
 
     @property
     def n_dim(self) -> int:
@@ -94,16 +110,11 @@ class ContinuousSpace:
         TypeError
             If ``rng`` is not a :class:`numpy.random.Generator`.
         """
-        if not isinstance(rng, np.random.Generator):
-            msg = "rng must be a numpy.random.Generator."
-            raise TypeError(msg)
-        if n < 1:
-            msg = f"n must be >= 1; got {n}."
-            raise BoundsError(msg)
+        check_sample_arguments(n, rng)
         return rng.uniform(low=self._lower, high=self._upper, size=(n, self.n_dim))
 
     def repair(self, x: FloatArray) -> FloatArray:
-        """Clip candidates to the box (design Q2 = clip).
+        """Clip candidates to the box.
 
         Parameters
         ----------
@@ -114,8 +125,16 @@ class ContinuousSpace:
         -------
         FloatArray
             Clipped copy with the same shape as ``x`` (as ``float64``).
+
+        Raises
+        ------
+        BoundsError
+            If shape is wrong or any coordinate is NaN.
         """
-        array = self._as_points(x)
+        array = require_points(x, self.n_dim)
+        if np.any(np.isnan(array)):
+            msg = "cannot repair NaN coordinates."
+            raise BoundsError(msg)
         return np.clip(array, self._lower, self._upper)
 
     def validate(self, x: FloatArray) -> None:
@@ -129,29 +148,10 @@ class ContinuousSpace:
         Raises
         ------
         BoundsError
-            If shape is wrong or any coordinate is outside the box.
+            If shape is wrong or any coordinate is NaN or outside the box.
         """
-        array = self._as_points(x)
-        below = array < self._lower
-        above = array > self._upper
-        if np.any(below) or np.any(above):
+        array = require_points(x, self.n_dim)
+        inside = (array >= self._lower) & (array <= self._upper)
+        if not np.all(inside):
             msg = "one or more coordinates lie outside the box bounds."
             raise BoundsError(msg)
-
-    def _as_points(self, x: FloatArray) -> FloatArray:
-        array = np.asarray(x, dtype=np.float64)
-        if array.ndim == 1:
-            if array.shape[0] != self.n_dim:
-                msg = (
-                    f"expected shape ({self.n_dim},) or (n, {self.n_dim}); "
-                    f"got {array.shape}."
-                )
-                raise BoundsError(msg)
-            return array
-        if array.ndim == 2 and array.shape[1] == self.n_dim:
-            if array.shape[0] == 0:
-                msg = "expected at least one point; got shape (0, n_dim)."
-                raise BoundsError(msg)
-            return array
-        msg = f"expected shape ({self.n_dim},) or (n, {self.n_dim}); got {array.shape}."
-        raise BoundsError(msg)
