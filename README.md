@@ -66,6 +66,11 @@ pip install swarm-seek
 pip install "swarm-seek[sklearn]"  # with an extra
 ```
 
+> [!NOTE]
+> This page describes the development version, which can differ from the latest release. The
+> page of the release is on [PyPI](https://pypi.org/project/swarm-seek/). To install the
+> development version, run `pip install git+https://github.com/tjkessler/swarm-seek`.
+
 | Extra | Adds |
 | ----- | ---- |
 | `sklearn` | `ABCSearchCV`, a scikit-learn hyperparameter search |

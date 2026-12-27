@@ -10,7 +10,7 @@ well, but is not tested.
 
 .. only:: development
 
-   Once 0.3 is released, these commands will install it:
+   These commands install the latest release:
 
 .. code-block:: bash
 

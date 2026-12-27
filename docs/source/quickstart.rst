@@ -7,7 +7,7 @@ Install Swarm Seek first (:doc:`installation`).
 
 .. only:: development
 
-   Several of these examples do not run with 0.2.0, the latest release on PyPI.
+   These examples are for the development version. Some may not run with the latest release.
 
 Minimize a function
 -------------------

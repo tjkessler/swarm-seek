@@ -94,8 +94,7 @@ PyPI through trusted publishing (environment `pypi`). No PyPI token is stored an
 3. In `CITATION.cff`, set `version` and `date-released` to match, and remove the whole
    `identifiers` block, whose DOI belongs to the previous version. Check that the title
    and abstract still describe the package.
-4. In `README.md`, replace the note about the development version, if there is one, with the
-   commands `pip install swarm-seek` and `pip install "swarm-seek[sklearn]"`. The one in the
+4. In `README.md`, remove the note about the development version. The one in the
    documentation disappears by itself.
 5. Merge, then start the CI workflow by hand on `main`. Unlike a normal push, this
    includes the slow tests.
@@ -114,6 +113,4 @@ PyPI through trusted publishing (environment `pypi`). No PyPI token is stored an
    ```
 
 8. Set `__version__` to the next `.dev0` version, start a new `[Unreleased]` section in
-   `CHANGELOG.md`, and put a note about the development version back into `README.md`. Write
-   the same into `docs/source/_development_note.txt`, `docs/source/installation.rst`, and the
-   start of `docs/source/quickstart.rst`, where the old one names the previous versions.
+   `CHANGELOG.md`, and put the note about the development version back into `README.md`.

@@ -11,6 +11,9 @@ updates:
 
   - package-ecosystem: "pip"
     directory: "/"
+    # Only raise a lower bound if the new version would not be allowed otherwise. The
+    # bounds are the oldest versions that the package supports.
+    versioning-strategy: "increase-if-necessary"
     schedule:
       interval: "weekly"
     cooldown:
