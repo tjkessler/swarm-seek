@@ -61,27 +61,20 @@ Optuna](https://swarm-seek.readthedocs.io/page/faq.html#how-does-it-compare-with
 
 Requires Python 3.10 or newer.
 
-> [!WARNING]
-> This page describes version 0.3, which is not released yet. `pip install swarm-seek`
-> still installs 0.2.0, which has serious errors: it can return a worse solution than one
-> it has already evaluated, and its Optuna sampler is no better than random search.
-> Several examples below do not run with it. Until 0.3 is released, install from GitHub:
->
-> ```bash
-> pip install git+https://github.com/tjkessler/swarm-seek
-> ```
->
-> or, with an extra:
->
-> ```bash
-> pip install "swarm-seek[sklearn] @ git+https://github.com/tjkessler/swarm-seek"
-> ```
+```bash
+pip install swarm-seek
+pip install "swarm-seek[sklearn]"  # with an extra
+```
 
 | Extra | Adds |
 | ----- | ---- |
 | `sklearn` | `ABCSearchCV`, a scikit-learn hyperparameter search |
 | `optuna` | `ABCSampler`, an Optuna sampler |
 | `numba`, `jax` | Optional array backends; NumPy is fast enough for almost everyone |
+
+If you use version 0.2.0 or older, please upgrade: these versions have serious errors. The
+[changelog](https://github.com/tjkessler/swarm-seek/blob/main/CHANGELOG.md) lists them,
+along with the breaking changes.
 
 ## Quick start
 
